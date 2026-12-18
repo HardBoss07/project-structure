@@ -1,6 +1,7 @@
 use anyhow::Result;
 use clap::Parser;
 use std::fs;
+use std::io::{self, BufWriter, Write};
 use std::path::PathBuf;
 
 mod cli;
@@ -15,10 +16,9 @@ use config::Config;
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
-    let config = Config::from(cli.clone());
+    let config = Config::from(&cli);
 
-    let mut nodes = walker::walk(&config)?;
-    config.sort_nodes(&mut nodes);
+    let nodes = walker::walk(&config)?;
 
     let tree = tree::build(&nodes, &config);
 
@@ -49,11 +49,18 @@ fn main() -> Result<()> {
     };
 
     if let Some(path) = file_path {
-        let markdown = format!("# Project Structure\n\n```\n{}\n```", output);
+        let mut markdown = String::with_capacity(output.len() + 32);
+        markdown.push_str("# Project Structure\n\n```\n");
+        markdown.push_str(&output);
+        markdown.push_str("\n```");
         fs::write(&path, markdown)?;
         println!("Project structure written to {}", path.display());
     } else {
-        println!("{}", output);
+        let stdout = io::stdout();
+        let mut out = BufWriter::new(stdout.lock());
+        out.write_all(output.as_bytes())?;
+        out.write_all(b"\n")?;
+        out.flush()?;
     }
 
     Ok(())
