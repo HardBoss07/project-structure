@@ -44,6 +44,10 @@ pub struct Cli {
     /// Compact display mode with optional ascii connectors
     #[arg(short, long, num_args(0..=1), default_missing_value = "compact", value_enum)]
     pub minimize: Option<MinimizeMode>,
+
+    /// Agent-optimized preset: line counts, compact Unicode tree, no generated lockfiles
+    #[arg(long)]
+    pub ai: bool,
 }
 
 #[derive(Clone, ValueEnum, PartialEq, Eq)]

@@ -16,6 +16,31 @@ use std::sync::Mutex;
 const INSPECT_LEN: usize = 1024;
 const COUNT_BUFFER_SIZE: usize = 64 * 1024 + 4;
 
+/// Package-manager lockfiles excluded only by the --ai preset.
+const GENERATED_EXACT_NAMES: &[&str] = &[
+    "Cargo.lock",
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "bun.lock",
+    "bun.lockb",
+    "composer.lock",
+    "Gemfile.lock",
+    "Pipfile.lock",
+    "poetry.lock",
+    "uv.lock",
+    "go.sum",
+    "flake.lock",
+    "packages.lock.json",
+];
+
+/// Exact basename match: `my-Cargo.lock` and `Cargo.lock.bak` stay, directories keep their name.
+fn is_generated_lockfile(path: &Path) -> bool {
+    path.file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| GENERATED_EXACT_NAMES.contains(&name))
+}
+
 pub fn walk(config: &Config) -> Result<Vec<Node>> {
     let mut builder = WalkBuilder::new(&config.root);
     builder.hidden(!config.include_hidden);
@@ -92,6 +117,12 @@ fn collect_entry(entry: &DirEntry, config: &Config, buffer: &mut [u8], nodes: &m
     }
 
     let is_dir = entry.file_type().map(|f| f.is_dir()).unwrap_or(false);
+
+    // Applies on every walk path (parallel, depth-limited, --no-git) since it bypasses overrides.
+    if config.exclude_generated && !is_dir && is_generated_lockfile(path) {
+        return;
+    }
+
     let mut node = Node {
         path: path.to_path_buf(),
         is_dir,

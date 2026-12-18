@@ -10,6 +10,8 @@ pub struct Config {
     pub filter: Filter,
     pub count: Option<CountMode>,
     pub minimize: Option<MinimizeMode>,
+    /// Drop generated lockfiles by exact file name; enabled by --ai only.
+    pub exclude_generated: bool,
 }
 
 impl From<&Cli> for Config {
@@ -29,8 +31,15 @@ impl From<&Cli> for Config {
             exclude_patterns: patterns,
             depth: cli.depth,
             filter: cli.filter.clone().unwrap_or(Filter::All),
-            count: cli.count,
-            minimize: cli.minimize,
+            count: cli
+                .count
+                .or(if cli.ai { Some(CountMode::Lines) } else { None }),
+            minimize: cli.minimize.or(if cli.ai {
+                Some(MinimizeMode::Compact)
+            } else {
+                None
+            }),
+            exclude_generated: cli.ai,
         }
     }
 }
