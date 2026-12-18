@@ -41,7 +41,7 @@ project-structure.exe [OPTIONS] [PATH]
 | `--depth <DEPTH>`             | Filter depth (number of nested levels)             | `None`               | Unlimited depth by default                                               |
 | `--sort <SORT>`               | Sort results                                       | `name`               | Possible values: `name`, `type` (`type` sorts directories first)         |
 | `--filter <FILTER>`           | Filter for files or directories                    | `all`                | Possible values: `all`, `files`, `dirs`                                  |
-| `--count[=<COUNT>]`           | Display line or byte count                         | `lines`              | Possible values: `lines`, `bytes`. Images/binaries auto-default to bytes |
+| `-c, --count[=<COUNT>]`       | Display line or byte count                         | `lines`              | Possible values: `lines`, `bytes`. Images/binaries auto-default to bytes |
 | `-m, --minimize[=<MINIMIZE>]` | Compact display mode with optional ASCII fallback  | `compact`            | Possible values: `compact`, `ascii`                                      |
 | `-o, --output[=<OUTPUT>]`     | Write output to a file instead of terminal         | `None`               | If flag is provided without a value, defaults to `Project Structure.md`  |
 | `-h, --help`                  | Show help message                                  | \-                   | \-                                                                       |

@@ -25,6 +25,8 @@ pub struct Cli {
 
     /// Sort Results flag
     #[arg(long, value_enum, default_value = "name")]
+    // Accepted for CLI compatibility; tree output always orders directories first by path.
+    #[allow(dead_code)]
     pub sort: SortBy,
 
     /// Filter for just files or directories
@@ -36,7 +38,7 @@ pub struct Cli {
     pub output: Option<Option<PathBuf>>,
 
     /// Count lines or bytes for files and folders
-    #[arg(long, num_args(0..=1), default_missing_value = "lines", value_enum)]
+    #[arg(short = 'c', long, num_args(0..=1), default_missing_value = "lines", value_enum)]
     pub count: Option<CountMode>,
 
     /// Compact display mode with optional ascii connectors
