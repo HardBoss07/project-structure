@@ -41,6 +41,7 @@ project-structure.exe [OPTIONS] [PATH]
 | `--depth <DEPTH>`             | Filter depth (number of nested levels)             | `None`               | Unlimited depth by default                                               |
 | `--sort <SORT>`               | Sort results                                       | `name`               | Possible values: `name`, `type` (`type` sorts directories first)         |
 | `--filter <FILTER>`           | Filter for files or directories                    | `all`                | Possible values: `all`, `files`, `dirs`                                  |
+| `--ai`                        | Agent-optimized preset                             | `false`              | Line counts, compact Unicode tree, lockfiles excluded. See `SKILL.md`    |
 | `-c, --count[=<COUNT>]`       | Display line or byte count                         | `lines`              | Possible values: `lines`, `bytes`. Images/binaries auto-default to bytes |
 | `-m, --minimize[=<MINIMIZE>]` | Compact display mode with optional ASCII fallback  | `compact`            | Possible values: `compact`, `ascii`                                      |
 | `-o, --output[=<OUTPUT>]`     | Write output to a file instead of terminal         | `None`               | If flag is provided without a value, defaults to `Project Structure.md`  |
@@ -76,6 +77,12 @@ Compact mode using standard ASCII connectors (`+--`, `\--`, `|`):
 
 ```
 project-structure.exe --count -m=ascii
+```
+
+Agent-optimized preset (line counts, compact Unicode connectors, 14 generated lockfiles excluded):
+
+```
+project-structure.exe --ai
 ```
 
 Include hidden files and disable gitignore filtering:
@@ -122,6 +129,8 @@ project-structure.exe --count -o=ProjectTree.md
 - Directory summaries accumulate counts only for visible files matching the specified filters.
 
 - The Markdown output wraps the tree in a code block with a `# Project Structure` header.
+
+- `--ai` excludes generated lockfiles by exact file name at any depth and lets explicit flags override its defaults. `SKILL.md` describes the skill for agent discovery.
 
 ## License
 
