@@ -1,6 +1,6 @@
 use crate::{cli::CountMode, config::Config, node::Node};
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[derive(Debug)]
 pub struct TreeNode {
@@ -13,34 +13,40 @@ pub struct TreeNode {
 }
 
 pub fn build(nodes: &[Node], config: &Config) -> TreeNode {
-    let node_map: HashMap<PathBuf, &Node> = nodes.iter().map(|n| (n.path.clone(), n)).collect();
-    let mut children_map: HashMap<PathBuf, Vec<PathBuf>> = HashMap::new();
+    let node_map: HashMap<&Path, &Node> = nodes
+        .iter()
+        .map(|n| (n.path.as_path(), n))
+        .collect();
+    let mut children_map: HashMap<&Path, Vec<&Node>> = HashMap::with_capacity(nodes.len());
 
     for node in nodes {
         if let Some(parent) = node.path.parent() {
-            children_map
-                .entry(parent.to_path_buf())
-                .or_default()
-                .push(node.path.clone());
+            children_map.entry(parent).or_default().push(node);
         }
     }
 
     fn build_node(
-        path: PathBuf,
-        node_map: &HashMap<PathBuf, &Node>,
-        children_map: &HashMap<PathBuf, Vec<PathBuf>>,
+        path: &Path,
+        node_map: &HashMap<&Path, &Node>,
+        children_map: &HashMap<&Path, Vec<&Node>>,
         config: &Config,
     ) -> TreeNode {
-        let node_data = node_map.get(&path);
+        let node_data = node_map.get(path).copied();
 
         let is_dir = node_data.map(|n| n.is_dir).unwrap_or(true);
         let mut children = Vec::new();
 
-        if is_dir {
-            if let Some(child_paths) = children_map.get(&path) {
-                for cp in child_paths {
-                    children.push(build_node(cp.clone(), node_map, children_map, config));
-                }
+        if is_dir
+            && let Some(child_nodes) = children_map.get(path)
+        {
+            children.reserve(child_nodes.len());
+            for child in child_nodes {
+                children.push(build_node(
+                    child.path.as_path(),
+                    node_map,
+                    children_map,
+                    config,
+                ));
             }
         }
 
@@ -65,7 +71,7 @@ pub fn build(nodes: &[Node], config: &Config) -> TreeNode {
         }
 
         TreeNode {
-            path,
+            path: path.to_path_buf(),
             is_dir,
             is_binary_or_image,
             line_count,
@@ -74,5 +80,5 @@ pub fn build(nodes: &[Node], config: &Config) -> TreeNode {
         }
     }
 
-    build_node(config.root.clone(), &node_map, &children_map, config)
+    build_node(config.root.as_path(), &node_map, &children_map, config)
 }
